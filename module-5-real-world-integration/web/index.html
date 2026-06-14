@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Tokenized Asset · Redbelly dApp</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="description" content="A real-world asset tokenized on Redbelly Testnet. Connect a wallet, read the on-chain token, mint and transfer." />
+<style>
+  :root {
+    --bg:#0a0c11; --bg2:#0e1118; --card:#141821; --line:#222838; --line2:#2c3346;
+    --t1:#eef2f8; --t2:#9aa4b8; --t3:#6b7488;
+    --red:#e23b54; --red2:#ff5570; --ok:#2ecc71; --warn:#f5a623; --blue:#7db0ff;
+  }
+  * { box-sizing:border-box; }
+  body {
+    margin:0; background:
+      radial-gradient(900px 500px at 80% -10%, rgba(226,59,84,.10), transparent 60%),
+      radial-gradient(700px 500px at -10% 10%, rgba(125,176,255,.06), transparent 55%),
+      var(--bg);
+    color:var(--t1); font-family:system-ui,-apple-system,"Segoe UI",sans-serif; line-height:1.5;
+    min-height:100vh;
+  }
+  .wrap { max-width:600px; margin:0 auto; padding:22px 16px 56px; }
+
+  /* top bar */
+  .bar { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:26px; }
+  .brand { display:flex; align-items:center; gap:9px; font-weight:700; font-size:15px; letter-spacing:.2px; }
+  .brand .dot { width:10px; height:10px; border-radius:50%; background:var(--red); box-shadow:0 0 0 4px rgba(226,59,84,.15); }
+  .badge { display:flex; align-items:center; gap:7px; font-size:12px; color:var(--t2);
+    background:var(--card); border:1px solid var(--line); border-radius:999px; padding:6px 11px; }
+  .badge .led { width:8px; height:8px; border-radius:50%; background:var(--t3); transition:background .2s; }
+  .badge.on .led { background:var(--ok); box-shadow:0 0 8px rgba(46,204,113,.6); }
+  .badge.wrongnet .led { background:var(--warn); }
+
+  /* hero */
+  .hero { margin:0 0 22px; }
+  .hero h1 { font-size:27px; margin:0 0 6px; letter-spacing:-.4px; }
+  .hero .sub { color:var(--t2); font-size:13.5px; }
+  .chip { display:inline-flex; align-items:center; gap:6px; font-size:11.5px; font-weight:600;
+    color:var(--red2); background:rgba(226,59,84,.10); border:1px solid rgba(226,59,84,.28);
+    border-radius:999px; padding:3px 10px; margin-top:10px; }
+
+  /* cards */
+  .card { background:linear-gradient(180deg,var(--card),var(--bg2)); border:1px solid var(--line);
+    border-radius:16px; padding:18px 20px; margin-bottom:14px; }
+  .card h3 { margin:0 0 12px; font-size:12px; text-transform:uppercase; letter-spacing:.10em; color:var(--t3); font-weight:700; }
+  .row { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:8px 0; font-size:14px; border-top:1px solid rgba(255,255,255,.03); }
+  .row:first-of-type { border-top:0; }
+  .row .k { color:var(--t2); flex:0 0 auto; }
+  .row .v { text-align:right; min-width:0; }
+  .mono { font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:12px; }
+  .copy { cursor:pointer; color:var(--t3); border:0; background:none; padding:0 0 0 7px; font-size:12px; }
+  .copy:hover { color:var(--blue); }
+
+  /* balance */
+  .balwrap { text-align:center; padding:10px 0 4px; }
+  .big { font-size:38px; font-weight:800; letter-spacing:-1px; }
+  .big .u { font-size:17px; font-weight:600; color:var(--t2); margin-left:6px; }
+  .balwrap .lbl { color:var(--t3); font-size:12px; margin-top:2px; }
+
+  /* inputs + buttons */
+  label.fl { display:block; font-size:12px; color:var(--t2); margin:10px 0 4px; }
+  input { width:100%; background:var(--bg); border:1px solid var(--line2); color:var(--t1);
+    border-radius:10px; padding:11px 13px; font-size:14px; font-family:ui-monospace,monospace; }
+  input:focus { outline:none; border-color:var(--red); }
+  .btn { background:var(--red); color:#fff; border:0; border-radius:11px; padding:12px 16px;
+    font-weight:600; font-size:14px; cursor:pointer; width:100%; transition:filter .15s,transform .05s; }
+  .btn:hover:not(:disabled) { filter:brightness(1.08); }
+  .btn:active:not(:disabled) { transform:translateY(1px); }
+  .btn:disabled { opacity:.45; cursor:not-allowed; }
+  .btn.ghost { background:transparent; border:1px solid var(--line2); color:var(--t1); }
+  .btn.ghost:hover:not(:disabled) { border-color:var(--red); filter:none; }
+  .btn-row { display:flex; gap:9px; margin-top:14px; }
+  .mini { font-size:13px; padding:9px 12px; }
+
+  .note { font-size:12.5px; color:var(--t3); margin-top:9px; }
+  .note.warn { color:var(--warn); }
+  .ok { color:var(--ok); }
+  .err { color:var(--red2); }
+  #status { font-size:13px; color:var(--t2); min-height:18px; }
+
+  /* footer links */
+  .links { display:flex; flex-wrap:wrap; gap:8px 16px; margin-top:24px; justify-content:center; }
+  .links a { color:var(--t2); font-size:12.5px; text-decoration:none; border-bottom:1px solid transparent; }
+  .links a:hover { color:var(--blue); border-color:var(--blue); }
+  .foot { text-align:center; color:var(--t3); font-size:11.5px; margin-top:18px; }
+  a { color:var(--blue); text-decoration:none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="bar">
+    <div class="brand"><span class="dot"></span> Redbelly · RWA dApp</div>
+    <div class="badge" id="badge"><span class="led"></span><span id="badgeText">Not connected</span></div>
+  </div>
+
+  <div class="hero">
+    <h1 id="hTitle">Tokenized Asset</h1>
+    <div class="sub">A real-world asset, tokenized on Redbelly Testnet (chain 153). Connect a wallet to read it on-chain, mint, and transfer.</div>
+    <span class="chip" id="hChip" style="display:none">● <span id="hClass">asset</span></span>
+  </div>
+
+  <!-- connect -->
+  <div class="card" id="connectCard">
+    <button class="btn" id="connectBtn">Connect wallet</button>
+    <div id="status" style="margin-top:10px"></div>
+  </div>
+
+  <!-- balance -->
+  <div class="card" id="balanceCard" style="display:none">
+    <div class="balwrap">
+      <div class="big"><span id="bal">0</span><span class="u" id="symBig"></span></div>
+      <div class="lbl">your balance</div>
+    </div>
+  </div>
+
+  <!-- token details -->
+  <div class="card" id="tokenCard" style="display:none">
+    <h3>Token details</h3>
+    <div class="row"><span class="k">Name</span><span class="v" id="tName">-</span></div>
+    <div class="row"><span class="k">Symbol</span><span class="v" id="tSym">-</span></div>
+    <div class="row"><span class="k">Asset class</span><span class="v" id="tClass">-</span></div>
+    <div class="row"><span class="k">Contract</span><span class="v mono" id="tAddr">-<button class="copy" id="copyAddr" title="copy">⧉</button></span></div>
+    <div class="row"><span class="k">Your account</span><span class="v mono" id="acct">-<button class="copy" id="copyAcct" title="copy">⧉</button></span></div>
+    <div class="btn-row">
+      <button class="btn ghost mini" id="addTokenBtn">Add token to MetaMask</button>
+      <a class="btn ghost mini" id="explorerLink" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">View on explorer</a>
+    </div>
+  </div>
+
+  <!-- mint (owner only) -->
+  <div class="card" id="mintCard" style="display:none">
+    <h3>Mint · owner only</h3>
+    <div class="note">You are the contract owner, so you can issue new units of this tokenized asset.</div>
+    <label class="fl" for="mintAmt">Amount to mint to yourself</label>
+    <input id="mintAmt" placeholder="e.g. 500" inputmode="decimal" />
+    <button class="btn" id="mintBtn" style="margin-top:12px">Mint</button>
+    <div id="mintStatus" class="note"></div>
+  </div>
+
+  <!-- transfer -->
+  <div class="card" id="sendCard" style="display:none">
+    <h3>Transfer</h3>
+    <label class="fl" for="to">Recipient address</label>
+    <input id="to" placeholder="0x..." />
+    <label class="fl" for="amt">Amount</label>
+    <input id="amt" placeholder="e.g. 10.5" inputmode="decimal" />
+    <button class="btn" id="sendBtn" style="margin-top:12px">Send</button>
+    <div id="sendStatus" class="note"></div>
+  </div>
+
+  <div class="links">
+    <a href="https://redbelly.faucetme.pro/" target="_blank" rel="noopener">Get testnet RBNT</a>
+    <a href="https://access.redbelly.network/" target="_blank" rel="noopener">Redbelly KYC access</a>
+    <a href="https://redbelly.testnet.routescan.io/" target="_blank" rel="noopener">Block explorer</a>
+    <a href="https://github.com/codedforum/redbelly-zero-to-hero" target="_blank" rel="noopener">Source · tutorial</a>
+  </div>
+  <div class="foot">Module 5 of the Redbelly "Zero-to-Hero" developer onboarding kit.</div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>

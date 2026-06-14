@@ -1,0 +1,15 @@
+{
+  "name": "redbelly-m3-state-management",
+  "version": "1.0.0",
+  "description": "Module 3 - State Management on Redbelly Network (testnet, chain 153)",
+  "scripts": {
+    "compile": "hardhat compile",
+    "deploy": "hardhat run scripts/deploy.js --network redbellyTestnet",
+    "interact": "hardhat run scripts/interact.js --network redbellyTestnet"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^5.0.0",
+    "hardhat": "^2.22.17",
+    "dotenv": "^16.4.5"
+  }
+}

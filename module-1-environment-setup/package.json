@@ -1,0 +1,14 @@
+{
+  "name": "redbelly-m1-environment-setup",
+  "version": "1.0.0",
+  "description": "Module 1 - Environment Setup on Redbelly Network (testnet, chain 153)",
+  "scripts": {
+    "compile": "hardhat compile",
+    "deploy": "hardhat run scripts/deploy.js --network redbellyTestnet"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^5.0.0",
+    "hardhat": "^2.22.17",
+    "dotenv": "^16.4.5"
+  }
+}

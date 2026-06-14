@@ -319,7 +319,7 @@ async function renderModule(id) {
   try {
     if (!cache[id]) cache[id] = await (await fetch(m.file, { cache: "no-cache" })).text();
     const md = $("#md");
-    md.innerHTML = marked.parse(cache[id]);
+    md.innerHTML = window.DOMPurify ? DOMPurify.sanitize(marked.parse(cache[id])) : marked.parse(cache[id]);
     md.querySelectorAll("pre code").forEach((c) => { try { hljs.highlightElement(c); } catch {} });
     md.querySelectorAll("pre").forEach(addCopy);
     rewriteLinks(md);
